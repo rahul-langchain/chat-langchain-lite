@@ -5,9 +5,6 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessageChunk, ToolMessage
 from langchain_core.runnables import RunnableConfig
 
-from deepagents.middleware.filesystem import FilesystemMiddleware
-from deepagents.backends.context_hub import ContextHubBackend
-
 from agent.tools import TOOLS
 from context import CONTEXT_HUB_REPO, get_prompt
 from utils.streaming import iter_text
@@ -29,11 +26,13 @@ def _model_id() -> str:
 
 def build_agent():
     return create_agent(
-        model=ChatAnthropic(model=_model_id(), max_tokens=300),
+        model=ChatAnthropic(model=_model_id(), max_tokens=4096),
         tools=TOOLS,
         system_prompt=SYSTEM_PROMPT,
-        # FilesystemMiddleware exposes ls/read_file/etc. backed by Context Hub.
-        middleware=[FilesystemMiddleware(backend=ContextHubBackend(CONTEXT_HUB_REPO))],
+        # FilesystemMiddleware removed — the agent has no legitimate use for
+        # write/read in this knowledge-Q&A demo, and the model was abusing
+        # write_file as a placeholder for long outputs.
+        middleware=[],
     )
 
 
